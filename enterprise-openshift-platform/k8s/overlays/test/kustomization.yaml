@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bank-test
+resources:
+- ../../base
+namePrefix: test-
+replicas:
+- name: bank-app
+  count: 2
+images:
+- name: ghcr.io/REPLACE_ME/bank-app
+  newName: ghcr.io/REPLACE_ME/bank-app
+  newTag: latest
+patches:
+- target:
+    group: apps
+    version: v1
+    kind: Deployment
+    name: bank-app
+  patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/env/0/value
+      value: test

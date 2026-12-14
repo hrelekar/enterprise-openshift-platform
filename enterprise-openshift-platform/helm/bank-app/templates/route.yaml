@@ -1,0 +1,11 @@
+{{- if .Values.route.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata: {name: {{ .Release.Name }}}
+spec:
+  to: {kind: Service, name: {{ .Release.Name }}}
+  port: {targetPort: http}
+  tls:
+    termination: {{ .Values.route.tlsTermination }}
+    insecureEdgeTerminationPolicy: Redirect
+{{- end }}

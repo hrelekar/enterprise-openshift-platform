@@ -1,0 +1,21 @@
+---
+- name: Apply an OpenShift Kustomize overlay
+  hosts: local
+  gather_facts: false
+  vars:
+    overlay: dev
+  tasks:
+    - name: Validate overlay value
+      ansible.builtin.assert:
+        that: ["overlay in ['dev', 'test', 'prod']"]
+    - name: Check authenticated OpenShift identity
+      ansible.builtin.command: oc whoami
+      changed_when: false
+    - name: Apply selected overlay
+      ansible.builtin.command:
+        argv: [oc, apply, -k, "{{ playbook_dir }}/../../k8s/overlays/{{ overlay }}"]
+      register: apply_result
+      changed_when: "'created' in apply_result.stdout or 'configured' in apply_result.stdout"
+    - name: Print apply result
+      ansible.builtin.debug:
+        var: apply_result.stdout_lines
